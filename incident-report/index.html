@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Network Traffic Analysis — Incident Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#10161f; --panel-border:#1c2632;
+    --text:#dce4ec; --muted:#7c8b9b;
+    --green:#34d399; --red:#f04747; --amber:#f5a623; --cyan:#4fd1ff;
+    --critical:#ff4d6d;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Inter', system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, rgba(240,71,71,0.06), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(79,209,255,0.06), transparent 40%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); padding:32px; min-height:100vh;
+  }
+  .wrap{max-width:1180px; margin:0 auto;}
+
+  header{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
+    flex-wrap:wrap; border-bottom:1px solid var(--panel-border); padding-bottom:22px; margin-bottom:24px;
+  }
+  .classification{
+    display:inline-block; font-family:var(--mono); font-size:11px; letter-spacing:2px;
+    color:var(--red); border:1px solid rgba(240,71,71,0.4); background:rgba(240,71,71,0.08);
+    padding:4px 10px; border-radius:4px; margin-bottom:12px;
+  }
+  h1{font-family:var(--mono); font-size:27px; font-weight:800; margin-bottom:6px;}
+  .subtitle{color:var(--muted); font-size:13px; font-family:var(--mono);}
+  .severity-badge{
+    text-align:center; padding:16px 26px; border-radius:10px; border:1px solid var(--panel-border);
+    background:var(--panel);
+  }
+  .severity-badge .label{font-family:var(--mono); font-size:10.5px; letter-spacing:2px; color:var(--muted); margin-bottom:8px;}
+  .severity-badge .value{font-family:var(--mono); font-size:24px; font-weight:800; color:var(--critical);}
+
+  .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:28px;}
+  .stat{background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:14px 16px;}
+  .stat .label{font-family:var(--mono); font-size:10px; letter-spacing:1.3px; color:var(--muted); margin-bottom:6px;}
+  .stat .value{font-family:var(--mono); font-size:21px; font-weight:700;}
+
+  section{margin-bottom:30px;}
+  h2{
+    font-family:var(--mono); font-size:15px; letter-spacing:1px; font-weight:700;
+    margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  h2::before{content:'//'; color:var(--cyan);}
+
+  .finding{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:4px solid var(--red);
+    border-radius:8px; padding:18px 20px; margin-bottom:14px;
+  }
+  .finding.critical{border-left-color:var(--critical);}
+  .finding-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;}
+  .finding-title{font-family:var(--mono); font-weight:700; font-size:15px;}
+  .sev-pill{
+    font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:1px;
+    padding:3px 10px; border-radius:12px;
+  }
+  .sev-pill.high{background:rgba(240,71,71,0.15); color:var(--red); border:1px solid rgba(240,71,71,0.4);}
+  .sev-pill.critical{background:rgba(255,77,109,0.15); color:var(--critical); border:1px solid rgba(255,77,109,0.4);}
+  .finding p{font-size:13.5px; line-height:1.6; color:var(--text); margin-bottom:10px;}
+  .finding .meta{font-family:var(--mono); font-size:12px; color:var(--muted); line-height:1.9;}
+  .finding .meta b{color:var(--cyan); font-weight:600;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left; font-family:var(--mono); font-size:10.5px; letter-spacing:1px;
+    color:var(--muted); padding:9px 10px; border-bottom:1px solid var(--panel-border);
+  }
+  tbody td{padding:10px 10px; border-bottom:1px solid #151c26; font-size:13px;}
+  tbody tr:hover{background:#131a24;}
+  .mitre-id{font-family:var(--mono); color:var(--cyan); font-weight:600;}
+
+  .rec-list{list-style:none;}
+  .rec-list li{
+    font-size:13.5px; padding:9px 0 9px 26px; position:relative; border-bottom:1px solid #151c26;
+  }
+  .rec-list li::before{content:'\2713'; position:absolute; left:0; color:var(--green); font-weight:700;}
+
+  .timeline-img{width:100%; border-radius:8px; border:1px solid var(--panel-border); display:block;}
+
+  .panel{background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:20px;}
+
+  footer{
+    margin-top:28px; text-align:center; color:var(--muted); font-family:var(--mono); font-size:11px;
+    padding-top:16px; border-top:1px solid var(--panel-border); line-height:1.8;
+  }
+
+  @media(max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    header{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="classification">SAMPLE / PORTFOLIO — SYNTHETIC CAPTURE</div>
+      <h1>NETWORK TRAFFIC ANALYSIS — INCIDENT REPORT</h1>
+      <div class="subtitle">Capture: sample_capture.pcap &middot; 59 packets &middot; analyzed via Wireshark-style workflow</div>
+    </div>
+    <div class="severity-badge">
+      <div class="label">OVERALL SEVERITY</div>
+      <div class="value">HIGH</div>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="label">TOTAL PACKETS</div><div class="value">59</div></div>
+    <div class="stat"><div class="label">FINDINGS</div><div class="value" style="color:var(--red)">2</div></div>
+    <div class="stat"><div class="label">HOSTS INVOLVED</div><div class="value">6</div></div>
+    <div class="stat"><div class="label">PORTS SCANNED</div><div class="value" style="color:var(--amber)">20</div></div>
+    <div class="stat"><div class="label">PROTOCOLS SEEN</div><div class="value" style="color:var(--cyan)">6</div></div>
+  </div>
+
+  <section>
+    <h2>EXECUTIVE SUMMARY</h2>
+    <div class="panel">
+      <p style="font-size:13.5px; line-height:1.7;">
+        Analysis of a 59-packet capture identified normal DNS, HTTP, HTTPS, and
+        TCP handshake activity alongside <b style="color:var(--red)">two high-severity
+        security events</b>: a TCP SYN port scan against an internal host from
+        external IP <span class="mitre-id">45.33.32.156</span>, and an ARP spoofing
+        attempt in which MAC <span class="mitre-id">de:ad:be:ef:00:01</span> falsely
+        claimed the network gateway's IP address. Both findings match well-known
+        MITRE ATT&amp;CK techniques and warrant immediate investigation. See
+        Findings and Recommendations below for full detail.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>INCIDENT TIMELINE</h2>
+    <div class="panel">
+      <img class="timeline-img" src="../screenshots/incident_timeline.png" alt="Incident timeline">
+    </div>
+  </section>
+
+  <section>
+    <h2>FINDINGS</h2>
+
+    <div class="finding critical">
+      <div class="finding-head">
+        <div class="finding-title">FINDING 1 — ARP Spoofing / Gateway Impersonation</div>
+        <span class="sev-pill critical">CRITICAL</span>
+      </div>
+      <p>
+        MAC address <b>de:ad:be:ef:00:01</b> sent two unsolicited ARP replies
+        claiming to own <b>192.168.1.1</b> (the network gateway), which had
+        already been legitimately resolved to <b>08:00:27:aa:bb:cc</b> earlier
+        in the capture. A single IP being claimed by two different MAC
+        addresses is the defining signature of ARP cache poisoning, typically
+        used to stage a man-in-the-middle attack.
+      </p>
+      <div class="meta">
+        <b>Source MAC:</b> de:ad:be:ef:00:01 &nbsp;&nbsp;
+        <b>Claimed IP:</b> 192.168.1.1 &nbsp;&nbsp;
+        <b>Occurrences:</b> 2 &nbsp;&nbsp;
+        <b>Evidence:</b> screenshots/packet_list_arp_spoof_detail.png
+      </div>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <div class="finding-title">FINDING 2 — TCP SYN Port Scan</div>
+        <span class="sev-pill high">HIGH</span>
+      </div>
+      <p>
+        External IP <b>45.33.32.156</b> sent TCP SYN packets to <b>20 distinct
+        ports</b> on internal host <b>192.168.1.10</b> within under a second,
+        with no data exchanged and no full handshakes completed — consistent
+        with an Nmap-style SYN scan. 19 of 20 ports responded RST/ACK
+        (closed); port <b>3306 (MySQL)</b> produced no response at all, which
+        may indicate a filtered rather than closed port.
+      </p>
+      <div class="meta">
+        <b>Source IP:</b> 45.33.32.156 &nbsp;&nbsp;
+        <b>Target:</b> 192.168.1.10 &nbsp;&nbsp;
+        <b>Ports probed:</b> 20 &nbsp;&nbsp;
+        <b>Evidence:</b> screenshots/packet_list_syn_scan_detail.png
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>MITRE ATT&amp;CK MAPPING</h2>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th>Finding</th><th>Technique</th><th>ID</th><th>Tactic</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>TCP SYN port scan</td>
+            <td>Network Service Discovery</td>
+            <td class="mitre-id">T1046</td>
+            <td>Discovery</td>
+          </tr>
+          <tr>
+            <td>ARP spoofing / gateway impersonation</td>
+            <td>Adversary-in-the-Middle: ARP Cache Poisoning</td>
+            <td class="mitre-id">T1557.002</td>
+            <td>Credential Access, Collection</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>RECOMMENDATIONS</h2>
+    <div class="panel">
+      <ul class="rec-list">
+        <li>Block or rate-limit source IP 45.33.32.156 at the perimeter firewall</li>
+        <li>Alert on any host sending SYNs to 5+ distinct ports within a short window</li>
+        <li>Enable Dynamic ARP Inspection (DAI) or static ARP entries for critical hosts</li>
+        <li>Investigate the physical device behind MAC de:ad:be:ef:00:01 on the local segment</li>
+        <li>Firewall port 3306 (MySQL) from this segment unless explicitly required</li>
+        <li>Continue enforcing HTTPS/TLS for any traffic carrying credentials or sensitive data</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Generated from analysis/analyze_pcap.py &middot; full packet-level detail in analysis/analysis_report.md<br>
+    This capture is synthetically generated for portfolio/practice purposes — no real network or user traffic is included.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,5 +1,10 @@
 # Network Traffic Analysis using Wireshark
 
+![Wireshark](https://img.shields.io/badge/Wireshark-Network%20Analysis-blue)
+![Cyber Security](https://img.shields.io/badge/Cyber%20Security-Threat%20Detection-red)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Status](https://img.shields.io/badge/Status-Completed-success)
+
 ![Network Traffic Analysis Banner](screenshots/banner.png)
 
 A packet capture (PCAP) analysis identifying DNS traffic, HTTP
@@ -40,7 +45,7 @@ manager or client.
 - ✔ Security Reporting
 - ✔ Incident Investigation Workflow
 
-## Objective
+## Project Overview
 
 Analyze a packet capture to identify:
 
@@ -60,11 +65,17 @@ Analyze a packet capture to identify:
 - Shows understanding of the TCP/IP stack deeply enough to hand-build
   valid packets, not just read pre-made captures
 
-## Tools
+## Technologies Used
 
-- **Wireshark** (recommended — open `pcap/sample_capture.pcap` directly)
-- Python 3 (standard library only) for capture generation and the
-  included command-line analyzer, as a Wireshark-free alternative
+## Technologies Used
+
+| Technology | Purpose |
+|------------|---------|
+| Wireshark | Packet capture analysis |
+| Python | Packet generation and analysis |
+| HTML/CSS/JavaScript | Interactive incident report |
+| TCP/IP Protocol Suite | Network traffic analysis |
+| Git & GitHub | Version control and portfolio management |
 
 ## How to Use This Repo
 
@@ -203,7 +214,7 @@ network-traffic-analysis-wireshark/
 `tcp-ip` `dns` `arp-spoofing` `port-scan-detection` `soc`
 `threat-detection` `portfolio`
 
-## Next Steps / Ideas for Extending This
+## Future Enhancements
 
 - Capture real traffic on your own network (with permission) and
   compare it against this baseline
@@ -212,6 +223,15 @@ network-traffic-analysis-wireshark/
 - Extend `analyze_pcap.py` to export a Wireshark-compatible
   `.pcapng` annotation file or comments on flagged packets
 - Add IPv6 and ICMP traffic to broaden protocol coverage
+
+## Author
+
+**Animesh Thube**
+
+Aspiring Cybersecurity Analyst | Network Security | SOC | Wireshark
+
+GitHub:
+https://github.com/animeshthube
 
 ---
 
